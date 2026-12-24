@@ -1,8 +1,8 @@
 Package: tux-file-recovery
-Version: 2.2.0
+Version: 2.3.0
 Architecture: all
 Maintainer: Tux File Recovery Project <local@localhost>
-Depends: python3, python3-tk, file, python3-pil, poppler-utils, qpdf
+Depends: python3, python3-tk, file, python3-pil, poppler-utils, qpdf, ca-certificates, xdg-utils
 Conflicts: clearrecover
 Replaces: clearrecover
 Provides: clearrecover

@@ -1,8 +1,12 @@
 #!/usr/bin/python3
 import os, pathlib, hashlib, math, collections, zipfile, csv, subprocess, threading, queue, re, zlib, struct, xml.etree.ElementTree as ET
+import sys
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 P=pathlib.Path
+sys.path.insert(0,str(P(__file__).resolve().parent.parent/'lib/tux-file-recovery'))
+import updates
+VERSION='2.3.0'
 LIMIT=64*1024*1024
 W='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 def extract_xml(data):
@@ -190,7 +194,7 @@ def deep(p,out,seen):
 
 class App:
     def __init__(self,r):
-        self.r=r; r.title('Tux File Recovery 2.2'); r.geometry('950x600'); self.q=queue.Queue(); self.stop=threading.Event(); self.src=tk.StringVar(); self.dst=tk.StringVar(); self.msg=tk.StringVar(value='Step 1: choose the folder of files to check and a separate output folder.'); self.last=None
+        self.r=r; r.title('Tux File Recovery '+VERSION); r.geometry('950x600'); self.q=queue.Queue(); self.stop=threading.Event(); self.src=tk.StringVar(); self.dst=tk.StringVar(); self.msg=tk.StringVar(value='Step 1: choose the folder of files to check and a separate output folder.'); self.last=None
         # Menu bar
         mb=tk.Menu(r); r.config(menu=mb)
         m=tk.Menu(mb,tearoff=0); mb.add_cascade(label='File',menu=m,underline=0)
@@ -203,10 +207,20 @@ class App:
         m.add_command(label='Stop After Current File',command=self.stop.set,accelerator='Esc',underline=0)
         m=tk.Menu(mb,tearoff=0); mb.add_cascade(label='Help',menu=m,underline=0)
         m.add_command(label='How It Works',command=self.howto,underline=0)
-        m.add_command(label='About Tux File Recovery',command=lambda:messagebox.showinfo('About','Tux File Recovery 2.2\n\nNon-destructive inspection and salvage of damaged or recovered files.'),underline=0)
+        self.updates=updates.Updates(VERSION,P(os.environ.get('XDG_CONFIG_HOME') or P.home()/'.config')/'tux-file-recovery/updates.json',r,self.show_update)
+        self.tell=tk.BooleanVar(value=self.updates.on)
+        m.add_command(label='Check for a New Version',command=lambda:self.updates.look(True),underline=0)
+        m.add_checkbutton(label='Tell Me About New Versions',variable=self.tell,command=self.tell_updates,underline=0)
+        m.add_separator()
+        m.add_command(label='About Tux File Recovery',command=lambda:messagebox.showinfo('About',f'Tux File Recovery {VERSION}\n\nNon-destructive inspection and salvage of damaged or recovered files.'),underline=0)
         r.bind('<Control-o>',lambda e:self.pick(self.src)); r.bind('<Control-q>',lambda e:r.destroy()); r.bind('<F5>',lambda e:self.start()); r.bind('<Escape>',lambda e:self.stop.set())
+        # Shown only when there is a newer version
+        self.bar=tk.Frame(r,bg='#fff0c2',padx=8,pady=6); self.news=tk.StringVar()
+        tk.Label(self.bar,textvariable=self.news,bg='#fff0c2',fg='#222222').pack(side='left')
+        ttk.Button(self.bar,text='Skip This Version',command=self.skip_update).pack(side='right')
+        ttk.Button(self.bar,text='Download',command=self.download).pack(side='right',padx=6)
         # Step 1: folders
-        box=ttk.LabelFrame(r,text=' Step 1 - Choose folders ',padding=8); box.pack(fill='x',padx=8,pady=(8,4))
+        self.first=box=ttk.LabelFrame(r,text=' Step 1 - Choose folders ',padding=8); box.pack(fill='x',padx=8,pady=(8,4))
         for label,var in [('Files to check',self.src),('Save results to',self.dst)]:
             f=ttk.Frame(box); f.pack(fill='x',pady=2); ttk.Label(f,text=label,width=16).pack(side='left'); ttk.Entry(f,textvariable=var).pack(side='left',fill='x',expand=True,padx=4); ttk.Button(f,text='Browse...',command=lambda v=var:self.pick(v)).pack(side='left')
         # Step 2: scan
@@ -217,6 +231,17 @@ class App:
         self.tree=ttk.Treeview(box,columns=('file','status','type'),show='headings'); sb=ttk.Scrollbar(box,orient='vertical',command=self.tree.yview); self.tree.configure(yscrollcommand=sb.set)
         for c,w in [('file',380),('status',220),('type',320)]: self.tree.heading(c,text=c.title()); self.tree.column(c,width=w)
         sb.pack(side='right',fill='y'); self.tree.pack(side='left',fill='both',expand=True); r.after(100,self.poll)
+    def show_update(self,version,asked,worked):
+        if version:
+            self.newest=version; self.news.set(f'Tux File Recovery {version} is available. You have {VERSION}.')
+            self.bar.pack(fill='x',before=self.first)
+        elif asked and worked: messagebox.showinfo('New versions',f'You have the newest version, {VERSION}.')
+        elif asked: messagebox.showinfo('New versions',"Couldn't check for a new version. Try again when you are online.")
+    def skip_update(self): self.updates.skip(self.newest); self.bar.pack_forget()
+    def download(self): subprocess.Popen(['xdg-open',updates.PAGE])
+    def tell_updates(self):
+        self.updates.set_on(self.tell.get())
+        if not self.updates.on: self.bar.pack_forget()
     def pick(self,var):
         d=filedialog.askdirectory()
         if d: var.set(d)
@@ -257,7 +282,7 @@ class App:
             else: self.msg.set(x[1]); self.go.config(state='normal')
         self.r.after(100,self.poll)
 if __name__=='__main__':
-    r=tk.Tk(className='tux-file-recovery'); App(r)
+    r=tk.Tk(className='tux-file-recovery'); App(r).updates.start()
     try: r.iconphoto(True, tk.PhotoImage(file='/usr/share/icons/hicolor/256x256/apps/tux-file-recovery.png'))
     except Exception: pass
     r.mainloop()
