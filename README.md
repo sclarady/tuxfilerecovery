@@ -43,6 +43,10 @@ Tux File Recovery asks GitHub at most once a day if there is a newer version, an
 
 The program is `package/usr/bin/tux-file-recovery`. Run `./build.sh` to make the .deb in `dist/`.
 
+## Support
+
+If this app helped you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/sclarady).
+
 ## License
 
 Copyright (C) 2026 Shawn M. Clarady. GPL-3.0; see [LICENSE](LICENSE). No warranty.
