@@ -5,8 +5,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 P=pathlib.Path
 sys.path.insert(0,str(P(__file__).resolve().parent.parent/'lib/tux-file-recovery'))
-import updates
-VERSION='2.3.0'
+import update_now, updates
+VERSION='2.3.1'
 LIMIT=64*1024*1024
 W='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 def extract_xml(data):
@@ -218,7 +218,7 @@ class App:
         self.bar=tk.Frame(r,bg='#fff0c2',padx=8,pady=6); self.news=tk.StringVar()
         tk.Label(self.bar,textvariable=self.news,bg='#fff0c2',fg='#222222').pack(side='left')
         ttk.Button(self.bar,text='Skip This Version',command=self.skip_update).pack(side='right')
-        ttk.Button(self.bar,text='Download',command=self.download).pack(side='right',padx=6)
+        ttk.Button(self.bar,text=update_now.label(),command=self.download).pack(side='right',padx=6)
         # Step 1: folders
         self.first=box=ttk.LabelFrame(r,text=' Step 1 - Choose folders ',padding=8); box.pack(fill='x',padx=8,pady=(8,4))
         for label,var in [('Files to check',self.src),('Save results to',self.dst)]:
@@ -238,7 +238,11 @@ class App:
         elif asked and worked: messagebox.showinfo('New versions',f'You have the newest version, {VERSION}.')
         elif asked: messagebox.showinfo('New versions',"Couldn't check for a new version. Try again when you are online.")
     def skip_update(self): self.updates.skip(self.newest); self.bar.pack_forget()
-    def download(self): subprocess.Popen(['xdg-open',updates.PAGE])
+    def download(self): update_now.run(self.r,VERSION,self.close_for_update)
+    def close_for_update(self):
+        if str(self.go.cget('state'))=='disabled':
+            messagebox.showinfo('New versions','A scan is still running. The new version starts the next time you open Tux File Recovery.'); return False
+        self.r.destroy(); return True
     def tell_updates(self):
         self.updates.set_on(self.tell.get())
         if not self.updates.on: self.bar.pack_forget()

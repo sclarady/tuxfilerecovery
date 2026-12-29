@@ -24,7 +24,7 @@ def fetch():
 
 module.updates.fetch_latest = fetch
 module.messagebox.showinfo = lambda title, text: said.append(text)
-module.subprocess.Popen = lambda args: opened.append(args)
+module.update_now.open_page = lambda: opened.append(module.update_now.PAGE)      # run from here, not from the .deb
 root = tk.Tk()
 app = module.App(root)
 
@@ -50,7 +50,7 @@ if len(sys.argv) > 1:
     wait(1)
     os.system(f"import -window {root.winfo_id()} {sys.argv[1]}/t1.png")
 buttons()["Download"].invoke()
-assert opened == [["xdg-open", module.updates.PAGE]]
+assert opened == [module.updates.PAGE]
 buttons()["Skip This Version"].invoke()
 app.updates.look()
 wait()

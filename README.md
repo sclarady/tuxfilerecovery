@@ -6,11 +6,11 @@ Checks a folder of damaged or recovered files on Linux, shows which are intact, 
 
 ## Install
 
-1. Download [tux-file-recovery_2.3.0_all.deb](docs/downloads/tux-file-recovery_2.3.0_all.deb).
+1. Download [tux-file-recovery_2.3.1_all.deb](docs/downloads/tux-file-recovery_2.3.1_all.deb).
 2. Double-click it and choose Install, or run this in the folder that holds it:
 
    ```sh
-   sudo apt install ./tux-file-recovery_2.3.0_all.deb
+   sudo apt install ./tux-file-recovery_2.3.1_all.deb
    ```
 
 It is made for Debian-based systems such as Ubuntu, Kubuntu and Linux Mint. It replaces the older ClearRecover package.
@@ -37,7 +37,7 @@ Each scan makes a new `TuxFileRecovery-...` folder with a `report.csv` and anyth
 
 ## New versions
 
-Tux File Recovery asks GitHub at most once a day if there is a newer version, and tells you if there is. It never installs anything by itself, and it sends nothing about you or your files. The Help menu has **Check for a New Version** and a way to turn this off.
+Tux File Recovery asks GitHub at most once a day if there is a newer version, and tells you if there is. Click **Update now** and it downloads the new version, checks it, asks for your password and installs it. Nothing is installed until you click it, and nothing about you or your files is sent. The Help menu has **Check for a New Version** and a way to turn this off.
 
 ## Build from source
 

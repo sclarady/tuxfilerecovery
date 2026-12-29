@@ -4,4 +4,4 @@ set -eu
 cd -- "$(dirname -- "$0")"
 find package -name __pycache__ -prune -exec rm -r {} +
 mkdir -p dist
-dpkg-deb --root-owner-group --build package "dist/tux-file-recovery_2.3.0_all.deb"
+dpkg-deb --root-owner-group --build package "dist/tux-file-recovery_2.3.1_all.deb"
